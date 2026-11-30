@@ -213,6 +213,7 @@
           .vblog-video-wrapper.is-vertical { width: 100%; max-height: 82dvh; aspect-ratio: 9 / 16 !important; }
           .vblog-time-display { display: none; }
           .vblog-player-bar { padding: 8px 10px; gap: 6px; }
+          .vblog-inline-ai-frame { height: 70dvh !important; min-height: 460px; }
         }
       </style>
 </head>
@@ -307,6 +308,16 @@
     
       </article>
     </main>
+
+    <!-- 嵌入式 AI 智能分身－特洛貳（位於文章與影音結尾後、作者區正上方） -->
+    <section aria-label="智能分身特洛貳交流區" data-nosnippet="true" style="margin-top: 48px;">
+      <p style="font-size: 15px; color: #334155; margin: 0 0 14px 0; line-height: 1.7; font-weight: 600;">
+        讀完這篇文章有任何問題或想深入交流，都歡迎直接在下方找我的智能分身「特洛貳」聊聊：
+      </p>
+      <div style="border: 1px solid #e2e8f0; border-radius: 16px; overflow: hidden; background: #ffffff;">
+        <iframe class="vblog-inline-ai-frame" src="https://alwayslucky2hand-ops.github.io/troyqa/" title="" loading="lazy" style="width: 100%; height: 620px; border: none; display: block; background: #ffffff;"></iframe>
+      </div>
+    </section>
 
     
     <footer style="margin-top: 60px; margin-bottom: 40px; background: #ffffff; border-radius: 12px; padding: 40px; border: 1px solid #e2e8f0;">
