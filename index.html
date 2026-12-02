@@ -722,7 +722,10 @@
            </select>
         </div>
       </div>
-      <div id="workshopActiveLogBadge" style="font-size: 12px; font-weight: 600; color: var(--text-muted); padding: 4px 10px; border: 1px solid var(--border); border-radius: 4px;">未選</div>
+      <div style="display: flex; align-items: center; gap: 8px;">
+        <button type="button" class="action-btn-sm" onclick="startNewManualArticle()" title="開新文章"><i data-lucide="plus" style="width: 14px; height: 14px;"></i> 新文章</button>
+        <div id="workshopActiveLogBadge" style="font-size: 12px; font-weight: 600; color: var(--text-muted); padding: 4px 10px; border: 1px solid var(--border); border-radius: 4px;">新草稿</div>
+      </div>
     </div>
 
     <div class="workshop-card" id="stepCard1">
@@ -738,7 +741,7 @@
         <div style="color: var(--text-muted); font-size: 13px; padding: 10px 0;">點擊上方。</div>
       </div>
       <div>
-        <input type="text" id="finalArticleTitle" class="workshop-textarea" style="min-height: 40px; padding: 10px 14px; font-weight: 600;" placeholder="標題">
+        <input type="text" id="finalArticleTitle" class="workshop-textarea" style="min-height: 40px; padding: 10px 14px; font-weight: 600;" placeholder="標題" oninput="scheduleAutoInitDraft()">
       </div>
       <div style="display: flex; justify-content: flex-end;">
         <button class="action-btn-sm" onclick="saveCurrentStepData('title')"><i data-lucide="save" style="width: 14px; height: 14px;"></i> 儲存</button>
@@ -752,8 +755,9 @@
         </div>
         <button class="action-btn-sm action-btn-primary" onclick="generateStepHook()"><i data-lucide="sparkles" style="width: 14px; height: 14px;"></i> 開頭</button>
       </div>
-      <div><textarea id="finalArticleHook" class="workshop-textarea" style="min-height: 120px;" placeholder="開頭"></textarea></div>
-      <div style="display: flex; justify-content: flex-end;">
+      <div><textarea id="finalArticleHook" class="workshop-textarea" style="min-height: 120px;" placeholder="開頭" oninput="scheduleAutoInitDraft()"></textarea></div>
+      <div style="display: flex; justify-content: flex-end; gap: 8px; flex-wrap: wrap;">
+        <button class="action-btn-sm" onclick="formatSectionMarkdown('hook', this)"><i data-lucide="align-left" style="width: 14px; height: 14px;"></i> 排版</button>
         <button class="action-btn-sm" onclick="saveCurrentStepData('hook')"><i data-lucide="save" style="width: 14px; height: 14px;"></i> 儲存</button>
       </div>
     </div>
@@ -765,8 +769,9 @@
         </div>
         <button class="action-btn-sm action-btn-primary" onclick="generateStepBody()"><i data-lucide="sparkles" style="width: 14px; height: 14px;"></i> 內文</button>
       </div>
-      <div><textarea id="finalArticleBody" class="workshop-textarea" style="min-height: 300px;" placeholder="內文"></textarea></div>
-      <div style="display: flex; justify-content: flex-end;">
+      <div><textarea id="finalArticleBody" class="workshop-textarea" style="min-height: 300px;" placeholder="內文" oninput="scheduleAutoInitDraft()"></textarea></div>
+      <div style="display: flex; justify-content: flex-end; gap: 8px; flex-wrap: wrap;">
+        <button class="action-btn-sm" onclick="formatSectionMarkdown('body', this)"><i data-lucide="align-left" style="width: 14px; height: 14px;"></i> 排版</button>
         <button class="action-btn-sm" onclick="saveCurrentStepData('body')"><i data-lucide="save" style="width: 14px; height: 14px;"></i> 儲存</button>
       </div>
     </div>
@@ -778,8 +783,9 @@
         </div>
         <button class="action-btn-sm action-btn-primary" onclick="generateStepEnding()"><i data-lucide="sparkles" style="width: 14px; height: 14px;"></i> 結尾</button>
       </div>
-      <div><textarea id="finalArticleEnding" class="workshop-textarea" style="min-height: 120px;" placeholder="結尾"></textarea></div>
-      <div style="display: flex; justify-content: flex-end;">
+      <div><textarea id="finalArticleEnding" class="workshop-textarea" style="min-height: 120px;" placeholder="結尾" oninput="scheduleAutoInitDraft()"></textarea></div>
+      <div style="display: flex; justify-content: flex-end; gap: 8px; flex-wrap: wrap;">
+        <button class="action-btn-sm" onclick="formatSectionMarkdown('ending', this)"><i data-lucide="align-left" style="width: 14px; height: 14px;"></i> 排版</button>
         <button class="action-btn-sm" onclick="saveCurrentStepData('ending')"><i data-lucide="save" style="width: 14px; height: 14px;"></i> 儲存</button>
       </div>
     </div>
@@ -826,7 +832,7 @@
       <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; margin-top: 8px;">
         <div class="flex-wrap-gap" style="margin-left: auto;">
           <button class="action-btn-sm" onclick="saveCurrentStepData('full')"><i data-lucide="save" style="width: 14px; height: 14px;"></i> 儲存</button>
-          <button class="action-btn-sm" style="color: #ffffff; border-color: var(--text); background: var(--text);" onclick="publishArticleToWeb()"><i data-lucide="globe" style="width: 14px; height: 14px;"></i> 發布</button>
+          <button class="action-btn-sm" style="color: #ffffff; border-color: var(--text); background: var(--text);" onclick="publishArticleToWeb(this)"><i data-lucide="globe" style="width: 14px; height: 14px;"></i> 發布</button>
         </div>
       </div>
     </div>
@@ -3548,10 +3554,13 @@
     renderBlogPreview(window.currentSelectedFullMd);
   };
 
-  window.handleCoverUpload = function(event) {
+  window.handleCoverUpload = async function(event) {
     const file = event.target.files[0];
     if (!file) return;
-    if (!window.currentSelectedLog) { alert("請先選取日誌"); return; }
+    if (!window.currentSelectedLog) {
+      const created = await window.ensureManualDraftLog(true);
+      if (!created) return;
+    }
 
     const statusText = document.getElementById('coverStatusText');
     statusText.innerHTML = '<i data-lucide="loader" class="spin" style="width:14px; height:14px; vertical-align:middle;"></i> 處理中...';
@@ -4404,7 +4413,83 @@
     if (muteBtn) muteBtn.innerHTML = nextMuted ? window.VBLOG_ICONS.mute : window.VBLOG_ICONS.vol;
   };
 
-  window.assembleFullArticle = function() {
+  window.creatingDraftPromise = null;
+  window.autoDraftTimer = null;
+
+  window.ensureManualDraftLog = async function(silent = true) {
+    if (window.currentSelectedLog) return window.currentSelectedLog;
+    if (window.creatingDraftPromise) return await window.creatingDraftPromise;
+
+    const email = localStorage.getItem('bvlog_user_email');
+    if (!email) {
+      if (!silent) alert("請先登入");
+      return null;
+    }
+
+    const badge = document.getElementById('workshopActiveLogBadge');
+    if (badge) badge.innerText = "建檔中...";
+
+    const category = document.getElementById('articleCategorySelect') ? document.getElementById('articleCategorySelect').value : "未分類";
+    const tier = document.getElementById('articleTier') ? document.getElementById('articleTier').value : "公開";
+    const showVideo = document.getElementById('articleShowVideo') ? (document.getElementById('articleShowVideo').value === 'true') : true;
+
+    window.creatingDraftPromise = api({
+      action: "initTextArticle",
+      email: email,
+      category: category,
+      tier: tier,
+      showVideo: showVideo
+    }).then(newLog => {
+      window.currentSelectedLog = newLog;
+      if (!Array.isArray(globalLogsCache)) globalLogsCache = [];
+      globalLogsCache.unshift(newLog);
+      localStorage.setItem('bvlog_cache_logs_' + email, JSON.stringify(globalLogsCache));
+      isHistoryRendered = false;
+      isDashboardRendered = false;
+      if (badge) badge.innerText = newLog.logId;
+      if (!silent) showToast("已建立草稿編號：" + newLog.logId);
+      return newLog;
+    }).catch(e => {
+      if (badge) badge.innerText = "新草稿";
+      if (!silent) showToast("建立草稿失敗：" + e.message);
+      return null;
+    }).finally(() => {
+      window.creatingDraftPromise = null;
+    });
+
+    return await window.creatingDraftPromise;
+  };
+
+  window.scheduleAutoInitDraft = function() {
+    if (window.currentSelectedLog || window.creatingDraftPromise) return;
+    const hasText =
+      (document.getElementById('finalArticleTitle').value || '').trim() !== '' ||
+      (document.getElementById('finalArticleHook').value || '').trim() !== '' ||
+      (document.getElementById('finalArticleBody').value || '').trim() !== '' ||
+      (document.getElementById('finalArticleEnding').value || '').trim() !== '';
+    if (!hasText) return;
+    clearTimeout(window.autoDraftTimer);
+    window.autoDraftTimer = setTimeout(() => {
+      window.ensureManualDraftLog(true);
+    }, 400);
+  };
+
+  window.startNewManualArticle = function() {
+    window.currentSelectedLog = null;
+    window.currentSelectedFullMd = "";
+    document.getElementById('workshopActiveLogBadge').innerText = "新草稿";
+    document.getElementById('finalArticleTitle').value = "";
+    document.getElementById('finalArticleHook').value = "";
+    document.getElementById('finalArticleBody').value = "";
+    document.getElementById('finalArticleEnding').value = "";
+    document.getElementById('workshopCoverPreview').src = "";
+    document.getElementById('workshopCoverPreview').style.display = "none";
+    document.getElementById('coverStatusText').innerText = "無封面";
+    document.getElementById('fullArticlePreview').innerHTML = '<div style="border: 1px dashed var(--border); border-radius: 4px; padding: 32px; text-align: center;"><p style="color: var(--text-muted); font-size: 13px;">點擊整合</p></div>';
+    showToast("已切換為空白新草稿");
+  };
+
+  window.assembleFullArticle = async function() {
     const title = document.getElementById('finalArticleTitle').value.trim();
     const hook = document.getElementById('finalArticleHook').value.trim();
     const body = document.getElementById('finalArticleBody').value.trim();
@@ -4415,16 +4500,28 @@
       return; 
     }
 
+    if (!window.currentSelectedLog) {
+      const created = await window.ensureManualDraftLog(true);
+      if (!created) return;
+    }
+
     const fullMd = "# " + title + "\n\n" + hook + "\n\n---\n\n" + body + "\n\n---\n\n" + ending;
     
     window.currentSelectedFullMd = fullMd;
     renderBlogPreview(fullMd); 
-    saveCurrentStepData('full'); 
+    await saveCurrentStepData('full'); 
     showToast("整合完成");
   };
 
-  function saveCurrentStepData(field) {
-    if (!window.currentSelectedLog) { alert("未選日誌"); return; }
+  async function saveCurrentStepData(field) {
+    if (!window.currentSelectedLog) {
+      if (field === 'category' || field === 'tier' || field === 'showVideo') {
+        return;
+      }
+      const created = await window.ensureManualDraftLog(true);
+      if (!created) return;
+    }
+
     let content = "";
     if (field === 'title') content = document.getElementById('finalArticleTitle').value;
     else if (field === 'hook') content = document.getElementById('finalArticleHook').value;
@@ -4452,10 +4549,11 @@
     window.currentSelectedLog.category = category;
     
     isDashboardRendered = false; 
+    isHistoryRendered = false;
 
     showToast("已儲存");
 
-    api({ 
+    return api({ 
       action: "saveArticleSection", 
       logId: window.currentSelectedLog.logId, 
       field: field, 
@@ -4467,33 +4565,56 @@
     }).catch (e => { showToast("背景儲存失敗"); });
   }
 
-  async function triggerGithubPublish(logId) {
+  async function triggerGithubPublish(logId, btnEl) {
     const email = localStorage.getItem('bvlog_user_email');
     if(!email) return;
-    const btn = event.currentTarget;
-    const oldHtml = btn.innerHTML;
-    btn.innerHTML = '<i data-lucide="loader" class="spin" style="width:14px; height:14px;"></i> 發布';
-    lucide.createIcons();
-    btn.disabled = true;
+    const btn = btnEl || ((typeof event !== 'undefined' && event) ? event.currentTarget : null);
+    const oldHtml = btn ? btn.innerHTML : '';
+    if (btn) {
+      btn.innerHTML = '<i data-lucide="loader" class="spin" style="width:14px; height:14px;"></i> 發布';
+      lucide.createIcons();
+      btn.disabled = true;
+    }
 
     try {
       const res = await api({ action: "pushToGithub", email: email, logId: logId });
       showToast("已發布");
       isLogsFetched = false; 
       isDashboardRendered = false;
+      isHistoryRendered = false;
       if(document.getElementById('tab-dashboard').classList.contains('active')) loadDashboardLogs(false);
     } catch(e) {
       alert(e.message);
     } finally {
-      btn.innerHTML = oldHtml;
-      lucide.createIcons();
-      btn.disabled = false;
+      if (btn) {
+        btn.innerHTML = oldHtml;
+        lucide.createIcons();
+        btn.disabled = false;
+      }
     }
   }
 
-  function publishArticleToWeb() { 
-    if(!window.currentSelectedLog) return;
-    triggerGithubPublish(window.currentSelectedLog.logId);
+  async function publishArticleToWeb(btnEl) {
+    const title = document.getElementById('finalArticleTitle').value.trim();
+    const hook = document.getElementById('finalArticleHook').value.trim();
+    const body = document.getElementById('finalArticleBody').value.trim();
+    const ending = document.getElementById('finalArticleEnding').value.trim();
+
+    if (!window.currentSelectedLog) {
+      if (!title || !body) {
+        alert("請先輸入標題與內文後再發布");
+        return;
+      }
+      const created = await window.ensureManualDraftLog(true);
+      if (!created) return;
+    }
+
+    if (!window.currentSelectedFullMd && title && body) {
+      window.currentSelectedFullMd = "# " + title + "\n\n" + hook + "\n\n---\n\n" + body + "\n\n---\n\n" + ending;
+      await saveCurrentStepData('full');
+    }
+
+    await triggerGithubPublish(window.currentSelectedLog.logId, btnEl);
   }
 
   async function deploySingleArticle(logId, btn) {
@@ -5059,6 +5180,65 @@
       alert(e.message); 
     }
   }
+
+  // 🌟 《天下雜誌》總編輯級 AI 排版與潤飾引擎（調用專屬 API Key）
+  window.formatSectionMarkdown = async function(field, btnEl) {
+    const idMap = {
+      hook: 'finalArticleHook',
+      body: 'finalArticleBody',
+      ending: 'finalArticleEnding'
+    };
+    const el = document.getElementById(idMap[field]);
+    if (!el) return;
+
+    const raw = (el.value || '').replace(/\r\n/g, '\n').trim();
+    if (!raw) {
+      showToast("欄位目前無內容");
+      return;
+    }
+
+    const email = localStorage.getItem('bvlog_user_email');
+    if (!email) {
+      alert("請先登入");
+      return;
+    }
+
+    const btn = btnEl || ((typeof event !== 'undefined' && event) ? event.currentTarget : null);
+    const oldHtml = btn ? btn.innerHTML : '';
+    if (btn) {
+      btn.innerHTML = '<i data-lucide="loader" class="spin" style="width: 14px; height: 14px;"></i> 潤飾中...';
+      lucide.createIcons();
+      btn.disabled = true;
+    }
+    el.disabled = true;
+    showToast("總編輯 AI 排版潤飾中...");
+
+    try {
+      const res = await api({
+        action: "formatArticleSectionWithAI",
+        email: email,
+        field: field,
+        content: raw
+      });
+
+      if (res && res.formatted) {
+        el.value = res.formatted;
+        await saveCurrentStepData(field);
+        showToast("已完成 AI 排版與存檔");
+      } else {
+        showToast("AI 未回傳有效內容，已保留原文字");
+      }
+    } catch (e) {
+      alert("AI 排版失敗：" + e.message);
+    } finally {
+      el.disabled = false;
+      if (btn) {
+        btn.innerHTML = oldHtml || '<i data-lucide="align-left" style="width: 14px; height: 14px;"></i> 排版';
+        btn.disabled = false;
+        lucide.createIcons();
+      }
+    }
+  };
 
 </script>
 </body>
